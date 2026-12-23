@@ -27,7 +27,6 @@
     <!-- Icons -->
     <script
         src="https://unpkg.com/lucide@1.86.0"
-        integrity="sha384-slUpiX/wD0xiwBx3fzdk41qoxkTy/z0WQjvASv8Sg2DgYXXS3U35sKv1mRND3zfp"
         crossorigin="anonymous"
     ></script>
 
@@ -36,6 +35,8 @@
 </head>
 
 <body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
 <!-- =====================================================
      NAVIGATION
@@ -58,6 +59,17 @@
             <a href="#contact">Contact</a>
         </nav>
 
+        <button
+            class="nav-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="main-navigation"
+            aria-label="Open navigation"
+        >
+            MENU
+            <span class="nav-toggle-lines" aria-hidden="true"></span>
+        </button>
+
         <a
             class="nav-github"
             href="https://github.com/rajanaharish43-blip"
@@ -72,7 +84,7 @@
 </header>
 
 
-<main>
+<main id="main-content">
 
 <!-- =====================================================
      HERO
@@ -301,7 +313,7 @@
                 <span>Reporting</span>
             </div>
             
-            <a href="https://github.com/rajanaharish43-blip/ForensicDesk" target="_blank" rel="noopener noreferrer" class="project-link" style="display:inline-flex; align-items:center; gap:8px; margin-top:25px; color:var(--blue); font-size:0.85rem; font-weight:500; transition:var(--transition);" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--blue)'">
+            <a href="https://github.com/rajanaharish43-blip/ForensicDesk" target="_blank" rel="noopener noreferrer" class="project-link">
                 View Source Code on GitHub
                 <i data-lucide="arrow-up-right" style="width:16px; height:16px;"></i>
             </a>
@@ -875,7 +887,7 @@
                 <span>Blue Team</span>
             </div>
             <div style="margin-top: 25px;">
-                <a href="https://tryhackme.com/p/Rajanaharish" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; color:var(--text); background:rgba(255,255,255,0.025); border:1px solid var(--border); padding:8px 14px; border-radius:8px; font-size:0.75rem; font-weight:600; transition:all 250ms ease; text-decoration:none;" onmouseover="this.style.borderColor='var(--border-blue)'; this.style.background='var(--blue-soft)'; this.style.transform='translateY(-1px)'" onmouseout="this.style.borderColor='var(--border)'; this.style.background='rgba(255,255,255,0.025)'; this.style.transform='translateY(0)'">
+                <a class="profile-link" href="https://tryhackme.com/p/Rajanaharish" target="_blank" rel="noopener noreferrer">
                     View THM Profile <i data-lucide="arrow-up-right" style="width:14px; height:14px; margin-left:6px;"></i>
                 </a>
             </div>
@@ -1135,7 +1147,7 @@
                 <span class="credential-type" style="font-size:0.65rem; letter-spacing:0.1em; color:var(--muted-2); text-transform:uppercase; font-family: 'JetBrains Mono', monospace;">
                     COMPLETED LEARNING PATHS
                 </span>
-                <a href="https://www.credly.com/users/harish-rajana" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; color:var(--blue); display:inline-flex; align-items:center; gap:5px; transition: opacity 250ms;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                <a class="verify-link" href="https://www.credly.com/users/harish-rajana" target="_blank" rel="noopener noreferrer">
                     Verify on Credly <i data-lucide="arrow-up-right" style="width:14px; height:14px;"></i>
                 </a>
             </div>
@@ -1357,6 +1369,52 @@
         window.lucide.createIcons();
     } else {
         console.error('Lucide failed to load; icons could not be initialized.');
+    }
+
+    const navToggle = document.querySelector('.nav-toggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    if (navToggle && navLinks) {
+        navLinks.id = 'main-navigation';
+
+        navToggle.addEventListener('click', () => {
+            const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
+            navToggle.setAttribute('aria-expanded', String(!isOpen));
+            navToggle.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
+            navLinks.classList.toggle('is-open', !isOpen);
+        });
+
+        navLinks.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', () => {
+                navToggle.setAttribute('aria-expanded', 'false');
+                navToggle.setAttribute('aria-label', 'Open navigation');
+                navLinks.classList.remove('is-open');
+            });
+        });
+    }
+
+    const sectionLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+    const observedSections = document.querySelectorAll('main section[id]');
+
+    if ('IntersectionObserver' in window && sectionLinks.length) {
+        const observer = new IntersectionObserver((entries) => {
+            const visible = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+            if (!visible) return;
+
+            sectionLinks.forEach((link) => {
+                const matches = link.getAttribute('href') === `#${visible.target.id}`;
+                if (matches) {
+                    link.setAttribute('aria-current', 'true');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
+            });
+        }, { rootMargin: '-20% 0px -65% 0px', threshold: [0.1, 0.25, 0.5] });
+
+        observedSections.forEach((section) => observer.observe(section));
     }
 </script>
 
