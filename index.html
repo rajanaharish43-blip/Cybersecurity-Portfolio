@@ -1438,6 +1438,99 @@
 
         observedSections.forEach((section) => observer.observe(section));
     }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const spotlightCards = document.querySelectorAll(
+        '.featured-project, .focus-card, .evidence-card, .credential-card, .writeup-card, .stat-card, .github-card, .contact-link'
+    );
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    if (finePointer) {
+        spotlightCards.forEach((card) => {
+            card.classList.add('spotlight-card');
+
+            let frame = 0;
+            let pointerX = 0;
+            let pointerY = 0;
+
+            card.addEventListener('pointermove', (event) => {
+                pointerX = event.clientX;
+                pointerY = event.clientY;
+
+                if (frame) return;
+
+                frame = window.requestAnimationFrame(() => {
+                    const bounds = card.getBoundingClientRect();
+                    card.style.setProperty('--mouse-x', `${pointerX - bounds.left}px`);
+                    card.style.setProperty('--mouse-y', `${pointerY - bounds.top}px`);
+                    frame = 0;
+                });
+            }, { passive: true });
+        });
+    }
+
+    if (!reducedMotion) {
+        const heroEntrance = document.querySelectorAll(
+            '.hero h1, .hero-description, .hero-actions, .terminal-wrapper'
+        );
+
+        heroEntrance.forEach((element, index) => {
+            element.classList.add('hero-enter');
+            element.style.setProperty('--hero-delay', `${index * 110}ms`);
+        });
+
+        if ('IntersectionObserver' in window) {
+            const revealTargets = document.querySelectorAll(
+                '.section-heading, .featured-project, .stats-grid, .stat-card, .focus-card, .evidence-card, .writeup-card, .about-grid > *, .credential-card, .github-card, .contact-grid > *, .contact-link'
+            );
+
+            revealTargets.forEach((element) => element.setAttribute('data-reveal', ''));
+
+            document.querySelectorAll('.focus-grid, .evidence-grid, .credentials-grid, .stats-grid')
+                .forEach((group) => {
+                    group.querySelectorAll('.focus-card, .evidence-card, .credential-card, .stat-card')
+                        .forEach((card, index) => {
+                            card.style.setProperty('--reveal-delay', `${Math.min(index, 6) * 70}ms`);
+                        });
+                });
+
+            document.documentElement.classList.add('motion-ready');
+
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+
+                    const target = entry.target;
+                    const delay = parseInt(target.style.getPropertyValue('--reveal-delay'), 10) || 0;
+                    target.classList.add('is-revealed');
+                    revealObserver.unobserve(target);
+                    window.setTimeout(() => target.style.removeProperty('--reveal-delay'), delay + 700);
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+
+            revealTargets.forEach((target) => revealObserver.observe(target));
+        }
+    }
+
+    const navbar = document.querySelector('.navbar');
+
+    if (navbar) {
+        let progressFrame = 0;
+        const updateScrollProgress = () => {
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
+            navbar.style.setProperty('--scroll-progress', String(Math.min(1, Math.max(0, progress))));
+            progressFrame = 0;
+        };
+
+        const scheduleProgressUpdate = () => {
+            if (!progressFrame) progressFrame = window.requestAnimationFrame(updateScrollProgress);
+        };
+
+        window.addEventListener('scroll', scheduleProgressUpdate, { passive: true });
+        window.addEventListener('resize', scheduleProgressUpdate, { passive: true });
+        updateScrollProgress();
+    }
 </script>
 
 </body>
